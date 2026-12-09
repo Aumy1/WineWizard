@@ -76,4 +76,8 @@ GitHub Actions installs dependencies, runs the tests, builds React and publishes
 
 Tests cover model parity, estimates, calculations, chatbot answers, SQL persistence, notebook isolation, input validation, authentication rejection, origin checks shared product logic, conservative OCR parsing and online-assistant routing with mocked responses.
 
-Pointer/text-cursor SVG assets came from the user-supplied macOS UI kit. Other visuals are built in CSS.
+Pointer/text-cursor SVG assets came from the user-supplied macOS UI kit. The bottle and glass are procedural three.js models; other visuals are built in CSS.
+
+## Credits
+
+WineWizard was built by Aumy1, with AI assistance. The original Python model (Sep 2026) was written by Aumy1; the React app and backend (Oct 2026) were developed with OpenAI Codex; the 3D models and iOS-style interface (Dec 2026) were developed with Anthropic Claude (Claude Code). The model is trained on the UCI Wine dataset.
