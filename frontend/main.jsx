@@ -9,6 +9,7 @@ import { ConsumerExperience } from './consumer.jsx';
 import { ResourceLibrary } from './resources.jsx';
 import { ChatContent } from './chat-content.jsx';
 import { WineModel } from './wine-3d.jsx';
+import { Sheet, useCompact } from './presentation.jsx';
 import { liquidColour, glassColour, isSparkling, labLiquidColour } from './src/wine-colour.js';
 import './ios.css';
 
@@ -64,8 +65,10 @@ function BottleResult({ bottle, onSave, saveState }) {
 function BottleGuide({ bottle, setBottle, result, setResult, onSave, saveState }) {
   const [error, setError] = useState('');
   const [changed, setChanged] = useState(false);
+  const [sheet, setSheet] = useState(false);
+  const compact = useCompact();
   const change = (key, value) => { setBottle(current => ({...current, [key]: value})); if (result) setChanged(true); setResult(null); setError(''); };
-  const submit = event => { event.preventDefault(); if (!bottle.grape.trim() && !bottle.type) return setError('Enter a grape variety or select a wine type to start.'); setError(''); setChanged(false); setResult(Object.fromEntries(Object.entries(bottle).map(([key, value]) => [key, String(value).trim()]))); };
+  const submit = event => { event.preventDefault(); if (!bottle.grape.trim() && !bottle.type) return setError('Enter a grape variety or select a wine type to start.'); setError(''); setChanged(false); setResult(Object.fromEntries(Object.entries(bottle).map(([key, value]) => [key, String(value).trim()]))); if (compact) setSheet(true); };
   const loadExample = () => { setBottle({...exampleBottle}); setResult(null); setChanged(false); setError(''); };
   return <div className="workspace"><section className="panel input-panel"><div className="panel-heading"><div><p className="eyebrow">01 / FROM THE LABEL</p><h2>Get to know your bottle.</h2></div><button type="button" className="quiet" onClick={loadExample}>Try example ↺</button></div><p className="helper">Copy what you find on the bottle or store listing. Leave missing details blank. The example is fictional.</p>
     <form onSubmit={submit}><div className="fields">
@@ -82,7 +85,8 @@ function BottleGuide({ bottle, setBottle, result, setResult, onSave, saveState }
       <Field id="b-currency" label="Currency" value={bottle.currency} onChange={v => change('currency', v)} options={['CAD','USD','EUR','GBP'].map(value => ({value, label: value}))}/>
       <Field id="b-size" label="Bottle size (mL)" value={bottle.size} onChange={v => change('size', v)} type="number" min="1" max="1000000" step="1" placeholder="e.g. 750"/>
     </div><p className="error" role="alert">{error}</p><button className="predict">Explain this bottle <span aria-hidden="true">↗</span></button></form></section>
-    <aside className="panel result-panel"><p className="eyebrow">02 / YOUR BOTTLE, EXPLAINED</p><div className="bottle-output" aria-live="polite">{result ? <BottleResult bottle={result} onSave={onSave} saveState={saveState}/> : <Empty title={changed ? 'Your label details changed.' : 'A clearer view of the label.'}>{changed ? 'Explain this bottle again to update the guide.' : 'Add a grape variety or wine type to start. We’ll explain your details and flag what is missing.'}</Empty>}</div><ModelNote title="A label guide, with educational context">Uses your entries. No bottle lookup or lab analysis.</ModelNote></aside></div>;
+    <aside className="panel result-panel"><p className="eyebrow">02 / YOUR BOTTLE, EXPLAINED</p><div className="bottle-output" aria-live="polite">{result ? <BottleResult bottle={result} onSave={onSave} saveState={saveState}/> : <Empty title={changed ? 'Your label details changed.' : 'A clearer view of the label.'}>{changed ? 'Explain this bottle again to update the guide.' : 'Add a grape variety or wine type to start. We’ll explain your details and flag what is missing.'}</Empty>}</div><ModelNote title="A label guide, with educational context">Uses your entries. No bottle lookup or lab analysis.</ModelNote></aside>
+    <Sheet open={sheet && compact && Boolean(result)} title="Your Bottle" onDismiss={() => setSheet(false)}>{result && <div className="bottle-output"><BottleResult bottle={result} onSave={onSave} saveState={saveState}/></div>}</Sheet></div>;
 }
 
 function SavedBottles({ saved, status, message, onLoad, onDelete, session, onSignIn, onSignOut }) {
@@ -126,7 +130,7 @@ function Assistant({ bottle, preferences, suggestedQuestion }) {
   const [error, setError] = useState('');
   const conversation = useRef(null);
   useEffect(() => {if(suggestedQuestion?.text) setQuestion(suggestedQuestion.text);}, [suggestedQuestion]);
-  useEffect(() => { if (conversation.current) conversation.current.scrollTop = conversation.current.scrollHeight; }, [messages, busy]);
+  useEffect(() => { if (messages.length) conversation.current?.lastElementChild?.scrollIntoView({block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); }, [messages, busy]);
   const send = async event => {
     event.preventDefault(); const content = question.trim(); if (!content || busy) return;
     const next = [...messages, {role: 'user', content}]; setMessages(next); setQuestion(''); setBusy(true); setError('');
